@@ -29,7 +29,7 @@ import java.util.Locale
 import kotlin.math.min
 
 /**
- * RE:MK 360° — 2 Kontext-Adaptive Responsive Super-Kacheln (v38.7 Play-Store-Safe 40mm–47mm Ultra)
+ * RE:MK 360° — 2 Kontext-Adaptive Responsive Super-Kacheln (v38.8 Play-Store-Safe 40mm–47mm Ultra)
  * - Automatische Display-Skalierung (192dp Samsung 40mm / Pixel 41mm bis 240dp Galaxy Watch Ultra)
  *   plus Schutz gegen übergroße Samsung-Systemschriften (fontScale > 1.12x sanft gedämpft).
  * - Kachel 1: "RE:MK 1. Aktiv" (3-in-1 Auto-Morph: Training · Auto-Pause · Ruhetag)
@@ -75,7 +75,7 @@ class TileOpenNutritionActivity : BaseOpenAppPageActivity(2)
 @Suppress("DEPRECATION")
 object RemkTileHelper {
 
-    const val TILE_RES_VERSION = "v38_7_responsive"
+    const val TILE_RES_VERSION = "v38_8_responsive"
 
     fun computeTileScale(context: Context): Float {
         return try {

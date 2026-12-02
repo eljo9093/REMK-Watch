@@ -10,8 +10,8 @@ android {
         applicationId = "eu.remk.coaching.watchface"
         minSdk = 33
         targetSdk = 35
-        versionCode = 3870
-        versionName = "38.7-play-beta"
+        versionCode = 3880
+        versionName = "38.8-play-beta"
     }
 
     signingConfigs {

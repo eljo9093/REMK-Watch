@@ -292,8 +292,8 @@ object WearOfflineSyncQueue {
         val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.GERMANY).format(Date(nowMs))
 
         val snap = JSONObject()
-        snap.put("schemaVersion", "38.7")
-        snap.put("source", "watch_v38_7")
+        snap.put("schemaVersion", "38.8")
+        snap.put("source", "watch_v38_8")
         snap.put("updatedAt", nowMs)
         snap.put("ts", nowMs)
         snap.put("lastDevice", getOrCreateWatchDeviceId(context))
