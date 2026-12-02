@@ -11,8 +11,8 @@ android {
         applicationId = "eu.remk.watch"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3880
-        versionName = "38.8-play-beta"
+        versionCode = 3870
+        versionName = "38.7-play-beta"
     }
 
     signingConfigs {
