@@ -71,7 +71,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * RE:MK 360° Watch App (Wear OS 5 / Pixel Watch 4) – v38.7 Play-Beta Responsive (40mm-47mm)
+ * RE:MK 360° Watch App (Wear OS 5 / Pixel Watch 4) – v38.8 Play-Beta Responsive (40mm-47mm)
  * - Konturiertes 2×2 Saphir-Quadranten Home-Menü mit zentralem LV.-Kern & direktem +250 ml Bogen
  * - 60-fps Finger-Follow-Swipe mit Feder-Physik, Tactile Press-Depth & Swipe-Right zum Abhaken
  * - Konkave Rauchglas-Scrub-Dials (Finger-Scrub + Drehkrone + 1-Tap Auto-Close Zahlenstrahl)
@@ -1597,7 +1597,7 @@ class WearMainActivity : Activity(), SensorEventListener, LocationListener {
         val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false; setBackgroundColor(Color.parseColor("#05070B")) }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(20), dp(18), dp(20), dp(24)) }
 
-        box.addView(TextView(this).apply { text = "RE:MK 360° v38.7"; setTextColor(Color.parseColor("#00E5FF")); textSize = spScaled(14f); gravity = Gravity.CENTER; setTypeface(null, Typeface.BOLD) })
+        box.addView(TextView(this).apply { text = "RE:MK 360° v38.8"; setTextColor(Color.parseColor("#00E5FF")); textSize = spScaled(14f); gravity = Gravity.CENTER; setTypeface(null, Typeface.BOLD) })
         box.addView(TextView(this).apply { text = "Uhr mit App koppeln"; setTextColor(Color.WHITE); textSize = spScaled(12f); gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(8)) })
 
         val nameInput = EditText(this).apply {
@@ -3383,7 +3383,7 @@ class WearMainActivity : Activity(), SensorEventListener, LocationListener {
                 if (ok && unchanged) {
                     if (!silent) {
                         WearOfflineSyncQueue.pushWatchStateToCloudAsync(this)
-                        Toast.makeText(this, "✓ Alles aktuell (v38.7 Sync)", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "✓ Alles aktuell (v38.8 Sync)", Toast.LENGTH_SHORT).show()
                     }
                     return@runOnUiThread
                 }
@@ -3439,7 +3439,7 @@ class WearMainActivity : Activity(), SensorEventListener, LocationListener {
                     } else if ((changed && idleMs > 3500L) || !silent) {
                         renderCurrentScreen()
                     }
-                    if (!silent) Toast.makeText(this, "✓ v38.7 Live-Sync erfolgreich!", Toast.LENGTH_SHORT).show()
+                    if (!silent) Toast.makeText(this, "✓ v38.8 Live-Sync erfolgreich!", Toast.LENGTH_SHORT).show()
                 } else if (!silent) {
                     Toast.makeText(this, "⚠ Offline-Queue aktiv", Toast.LENGTH_SHORT).show()
                 }
@@ -3569,7 +3569,7 @@ class WearMainActivity : Activity(), SensorEventListener, LocationListener {
 
     private fun formatDeInt(v: Int): String = try { NumberFormat.getIntegerInstance(Locale.GERMANY).format(v) } catch (e: Exception) { v.toString() }
     private fun fmtKg(v: Float): String = if (v % 1f == 0f) v.toInt().toString() else v.toString().replace(".", ",")
-    // v38.7 Responsive Skalierung für alle Wear OS Uhren (40mm 192dp bis 47mm Ultra 240dp)
+    // v38.8 Responsive Skalierung für alle Wear OS Uhren (40mm 192dp bis 47mm Ultra 240dp)
     private val screenMinDp: Float
         get() {
             val dm = resources.displayMetrics
