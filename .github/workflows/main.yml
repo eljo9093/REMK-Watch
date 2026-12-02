@@ -1,0 +1,98 @@
+name: Build REMK 360° Wear OS v38.7 Play-Beta (PlayStore AAB + Direct APK)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-wear-suite:
+    name: Build Wear OS PlayStore AAB & APK (:wear + 3 WatchFaces v38.7)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Auto-Clean & Build Release AAB (Play Store) + APK (Direct)
+        shell: bash
+        run: |
+          WEAR_FILE=$(find . -name "build.gradle.kts" | grep "/wear/" | head -n 1)
+          if [ -n "$WEAR_FILE" ]; then
+            cd "$(dirname "$(dirname "$WEAR_FILE")")"
+          else
+            echo "ERROR: Android_Studio_Kotlin_App/wear/build.gradle.kts nicht gefunden! Bitte ZIP vorher entpacken."
+            exit 1
+          fi
+
+          # Auto-Clean: entferne alte XML-Duplikate neben PNG-Ressourcen in allen WatchFace-Modulen
+          rm -f watchface/src/main/res/drawable/*.xml || true
+          rm -f watchface_radar/src/main/res/drawable/*.xml || true
+          rm -f watchface_status/src/main/res/drawable/*.xml || true
+          rm -f watchface*/src/main/res/drawable/bezel_segment_mask.png || true
+
+          mkdir -p wear/src/main/java/eu/remk/coaching/wear
+          if [ -d "wear_kt_backup" ]; then
+            cp -f wear_kt_backup/*.kt wear/src/main/java/eu/remk/coaching/wear/ || true
+          fi
+
+          if [ ! -f "remk_watch_fixed.jks" ]; then
+            keytool -genkeypair -v -keystore remk_watch_fixed.jks -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias remkwatch -storepass remkwatch2026 -keypass remkwatch2026 -dname "CN=REMK Coaching, OU=Watch, O=REMK, L=Kuenzelsau, C=DE"
+          fi
+
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
+
+          mkdir -p "$GITHUB_WORKSPACE/watch_aab_out"
+          mkdir -p "$GITHUB_WORKSPACE/watch_apk_out"
+
+          # 1. Watch App (:wear) -> Release AAB (Google Play Store) + Release APK (Direct)
+          gradle :wear:bundleRelease :wear:assembleRelease --no-daemon
+          test -f wear/build/tmp/kotlin-classes/release/eu/remk/coaching/wear/WearMainActivity.class
+          cp wear/build/outputs/bundle/release/wear-release.aab "$GITHUB_WORKSPACE/watch_aab_out/1_eu.remk.watch-v38-7-PlayStore.aab"
+          cp wear/build/outputs/apk/release/wear-release.apk "$GITHUB_WORKSPACE/watch_apk_out/1_eu.remk.watch-v38-7-Direct.apk"
+
+          # 2. WatchFace 1: Hyper-Chrono
+          if [ -d "watchface" ]; then
+            gradle :watchface:bundleRelease :watchface:assembleRelease --no-daemon
+            cp watchface/build/outputs/bundle/release/watchface-release.aab "$GITHUB_WORKSPACE/watch_aab_out/2_REMK-WatchFace-HyperChrono-v38-7-PlayStore.aab"
+            cp watchface/build/outputs/apk/release/watchface-release.apk "$GITHUB_WORKSPACE/watch_apk_out/2_REMK-WatchFace-HyperChrono-v38-7-Direct.apk"
+          fi
+
+          # 3. WatchFace 2: LVL-Radar
+          if [ -d "watchface_radar" ]; then
+            gradle :watchface_radar:bundleRelease :watchface_radar:assembleRelease --no-daemon
+            cp watchface_radar/build/outputs/bundle/release/watchface_radar-release.aab "$GITHUB_WORKSPACE/watch_aab_out/3_REMK-WatchFace-LVL-Radar-v38-7-PlayStore.aab"
+            cp watchface_radar/build/outputs/apk/release/watchface_radar-release.apk "$GITHUB_WORKSPACE/watch_apk_out/3_REMK-WatchFace-LVL-Radar-v38-7-Direct.apk"
+          fi
+
+          # 4. WatchFace 3: Status-Window
+          if [ -d "watchface_status" ]; then
+            gradle :watchface_status:bundleRelease :watchface_status:assembleRelease --no-daemon
+            cp watchface_status/build/outputs/bundle/release/watchface_status-release.aab "$GITHUB_WORKSPACE/watch_aab_out/4_REMK-WatchFace-StatusWindow-v38-7-PlayStore.aab"
+            cp watchface_status/build/outputs/apk/release/watchface_status-release.apk "$GITHUB_WORKSPACE/watch_apk_out/4_REMK-WatchFace-StatusWindow-v38-7-Direct.apk"
+          fi
+
+      - name: Upload Google Play Store Bundles (.aab)
+        uses: actions/upload-artifact@v4
+        with:
+          name: REMK-WearOS-PlayStore-AAB-v38-7
+          path: watch_aab_out/*.aab
+
+      - name: Upload Direct-Install APKs (.apk)
+        uses: actions/upload-artifact@v4
+        with:
+          name: REMK-WearOS-Direct-APK-v38-7
+          path: watch_apk_out/*.apk
